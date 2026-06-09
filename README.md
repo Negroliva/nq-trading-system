@@ -24,7 +24,7 @@ nq_trading_system/
 ## Requisitos
 
 ```bash
-pip install ib_insync polars loguru
+pip install ib_insync polars loguru psycopg2-binary
 ```
 
 IB TWS o IB Gateway corriendo en:
@@ -70,9 +70,34 @@ python -m pytest tests/ -v    # con pytest
 
 **Reglas Apex incorporadas**: El pipeline marca `is_complete=False` en barras en construcción. El módulo de riesgo (Fase 1 - Step 3) bloquea señales sobre barras incompletas.
 
+## Storage (TimescaleDB)
+
+```python
+from storage.timescale import ensure_schema, write_bars, read_bars, row_counts
+
+conn = "postgresql://user:pass@localhost:5432/trading"
+
+# Primera vez: crear hypertable
+ensure_schema(conn)
+
+# Escribir datos del pipeline (upsert seguro)
+write_bars(final_df, conn)
+
+# Leer barras regulares de NQ en un rango
+df = read_bars("NQ", "5 mins", start_dt, end_dt, conn, session="regular")
+
+# Ver resumen de datos disponibles
+print(row_counts(conn))
+```
+
+Tests de integración:
+```bash
+TIMESCALE_TEST_URL="postgresql://..." python -m pytest tests/test_timescale.py -v
+```
+
 ## Próximos pasos (Fase 1 continuación)
 
-- [ ] `storage/timescale.py` — Escritura a TimescaleDB
+- [x] `storage/timescale.py` — Escritura a TimescaleDB
 - [ ] `storage/redis_cache.py` — Cache de últimas N barras
 - [ ] `risk/apex_guardrails.py` — Trailing drawdown + consistency rule
 - [ ] `backtest/engine.py` — Event-driven backtesting engine
