@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Framework — SMC/ICT + Plan Completo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #06060a;
+  --surface: #0d0d14;
+  --card: #10101a;
+  --border: #1a1a2e;
+  --border2: #222238;
+  --green: #00ff88;
+  --orange: #ff7043;
+  --blue: #4fc3f7;
+  --purple: #ce93d8;
+  --yellow: #ffd740;
+  --red: #ff5252;
+  --text: #dde0f0;
+  --muted: #4a4a6a;
+  --muted2: #7878a8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== TOP BAR ===== */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+}
+.topbar-logo {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--green);
+  margin-right: 32px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.topbar-logo span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--muted2);
+  font-weight: 400;
+  margin-left: 8px;
+}
+.tab-group {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  flex: 1;
+}
+.tab-group::-webkit-scrollbar { display: none; }
+.tab {
+  background: none;
+  border: none;
+  padding: 0 16px;
+  height: 52px;
+  cursor: pointer;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--muted2);
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--green); border-bottom-color: var(--green); }
+.tab-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border2);
+  margin: 0 4px;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* ===== LAYOUT ===== */
+.layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 0 40px;
+  overflow-y: auto;
+  position: sticky;
+  top: 52px;
+  height: calc(100vh - 52px);
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); }
+
+.sidebar-group { margin-bottom: 8px; }
+.sidebar-group-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 16px 5px;
+}
+.sidebar-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 7px 16px;
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12.5px;
+  color: var(--muted2);
+  transition: all 0.12s;
+  border-left: 2px solid transparent;
+  line-height: 1.3;
+}
+.sidebar-item:hover { color: var(--text); background: rgba(255,255,255,0.025); }
+.sidebar-item.active { color: var(--green); border-left-color: var(--green); background: rgba(0,255,136,0.05); }
+.sidebar-item .item-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  margin-right: 6px;
+}
+
+/* ===== MAIN ===== */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 48px 80px;
+  max-width: 900px;
+}
+.main::-webkit-scrollbar { width: 5px; }
+.main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ===== SECTIONS ===== */
+.view { display: none; }
+.view.active { display: block; }
+
+.section { display: none; animation: fadeUp 0.2s ease; }
+.section.active { display: block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+/* ===== PAGE HEADER ===== */
+.page-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.page-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: block;
+}
+.page-tag.orange { color: var(--orange); }
+.page-tag.blue { color: var(--blue); }
+.page-header h1 {
+  font-size: clamp(22px, 3vw, 34px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+.page-header h1 em { color: var(--green); font-style: normal; }
+.page-header p {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--muted2);
+  line-height: 1.7;
+  max-width: 600px;
+}
+
+/* ===== SECTION HEADING ===== */
+.h2 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  margin: 28px 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.h2::after { content:''; flex:1; height:1px; background:var(--border); }
+.h3 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted2);
+  margin: 20px 0 10px;
+}
+hr.div { border:none; border-top:1px solid var(--border); margin:28px 0; }
+
+/* ===== GRID ===== */
+.grid { display:grid; gap:12px; margin-bottom:16px; }
+.g2 { grid-template-columns:1fr 1fr; }
+.g3 { grid-template-columns:repeat(3,1fr); }
+.g4 { grid-template-columns:repeat(4,1fr); }
+@media(max-width:720px) { .g2,.g3,.g4 { grid-template-columns:1fr; } }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+.card.a-green { border-left: 3px solid var(--green); }
+.card.a-orange { border-left: 3px solid var(--orange); }
+.card.a-blue { border-left: 3px solid var(--blue); }
+.card.a-purple { border-left: 3px solid var(--purple); }
+.card.a-yellow { border-left: 3px solid var(--yellow); }
+.card.a-red { border-left: 3px solid var(--red); }
+
+.ctag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 6px;
+  color: var(--green);
+}
+.ctag.o { color: var(--orange); }
+.ctag.b { color: var(--blue); }
+.ctag.p { color: var(--purple); }
+.ctag.y { color: var(--yellow); }
+.ctag.r { color: var(--red); }
+.card h3 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.card p, .card li {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #8888b0;
+  line-height: 1.75;
+}
+.card ul { padding-left: 14px; }
+.card li { margin-bottom: 3px; }
+
+/* ===== ACCORDION ===== */
+.accord {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.accord-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background 0.12s;
+  user-select: none;
+}
+.accord-hd:hover { background: rgba(255,255,255,0.02); }
+.badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  flex-shrink: 0;
+}
+.bg { background:rgba(0,255,136,0.08); color:var(--green); border:1px solid rgba(0,255,136,0.18); }
+.bo { background:rgba(255,112,67,0.08); color:var(--orange); border:1px solid rgba(255,112,67,0.18); }
+.bb { background:rgba(79,195,247,0.08); color:var(--blue); border:1px solid rgba(79,195,247,0.18); }
+.bp { background:rgba(206,147,216,0.08); color:var(--purple); border:1px solid rgba(206,147,216,0.18); }
+.by { background:rgba(255,215,64,0.08); color:var(--yellow); border:1px solid rgba(255,215,64,0.18); }
+.br { background:rgba(255,82,82,0.08); color:var(--red); border:1px solid rgba(255,82,82,0.18); }
+
+.accord-title { font-size: 13px; font-weight: 600; color: #fff; flex:1; }
+.accord-arrow { color:var(--muted); font-size:11px; transition:transform 0.18s; }
+.accord.open .accord-arrow { transform:rotate(90deg); }
+.accord-body {
+  display: none;
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--border);
+}
+.accord.open .accord-body { display:block; padding-top:12px; }
+.accord-body p, .accord-body li {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #8888b0;
+  line-height: 1.75;
+  margin-bottom: 5px;
+}
+.accord-body ul { padding-left: 14px; }
+.accord-body strong { color: #b0b0d0; }
+
+/* ===== QUOTE ===== */
+.quote {
+  border-left: 3px solid var(--green);
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: rgba(0,255,136,0.04);
+  border-radius: 0 6px 6px 0;
+}
+.quote.o { border-color:var(--orange); background:rgba(255,112,67,0.04); }
+.quote.b { border-color:var(--blue); background:rgba(79,195,247,0.04); }
+.quote p { font-size: 13px; font-weight: 600; color:#e0e0f0; line-height:1.5; }
+.quote span { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted2); display:block; margin-top:5px; }
+
+/* ===== HBOX ===== */
+.hbox {
+  background: rgba(0,255,136,0.04);
+  border: 1px solid rgba(0,255,136,0.14);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 14px 0;
+}
+.hbox.o { background:rgba(255,112,67,0.04); border-color:rgba(255,112,67,0.14); }
+.hbox.b { background:rgba(79,195,247,0.04); border-color:rgba(79,195,247,0.14); }
+.hbox.r { background:rgba(255,82,82,0.04); border-color:rgba(255,82,82,0.14); }
+.hbox-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 8px;
+  display: block;
+}
+.hbox.o .hbox-title { color:var(--orange); }
+.hbox.b .hbox-title { color:var(--blue); }
+.hbox.r .hbox-title { color:var(--red); }
+.hbox p, .hbox li {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  color: #9090b8;
+  line-height: 1.7;
+}
+.hbox ul { padding-left: 14px; }
+
+/* ===== STATS ===== */
+.stats { display:flex; gap:10px; flex-wrap:wrap; margin:16px 0; }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  text-align: center;
+  flex: 1;
+  min-width: 100px;
+}
+.stat-val { font-size: 22px; font-weight: 800; color: var(--green); }
+.stat-val.o { color:var(--orange); }
+.stat-val.p { color:var(--purple); }
+.stat-val.b { color:var(--blue); }
+.stat-lbl { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--muted2); margin-top:3px; text-transform:uppercase; letter-spacing:1px; }
+
+/* ===== FLOW ===== */
+.flow { display:flex; align-items:stretch; overflow-x:auto; margin:16px 0; }
+.flow-step {
+  flex:1; min-width:130px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-right:none;
+  padding:14px 14px;
+  position:relative;
+}
+.flow-step:first-child { border-radius:6px 0 0 6px; }
+.flow-step:last-child { border-radius:0 6px 6px 0; border-right:1px solid var(--border); }
+.flow-step::after {
+  content:'→';
+  position:absolute; right:-10px; top:50%; transform:translateY(-50%);
+  color:var(--muted); font-size:14px; z-index:2;
+  background:var(--bg); padding:1px 2px;
+}
+.flow-step:last-child::after { display:none; }
+.flow-n { font-family:'IBM Plex Mono',monospace; font-size:9px; color:var(--muted); margin-bottom:5px; }
+.flow-lbl { font-size:12px; font-weight:700; color:#fff; margin-bottom:4px; }
+.flow-desc { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--muted2); line-height:1.5; }
+
+/* ===== TIMELINE ===== */
+.timeline { margin:14px 0; }
+.tl-item { display:flex; gap:14px; margin-bottom:14px; }
+.tl-left { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+.tl-dot { width:10px; height:10px; border-radius:50%; background:var(--green); margin-top:3px; flex-shrink:0; }
+.tl-dot.o { background:var(--orange); }
+.tl-dot.p { background:var(--purple); }
+.tl-connector { width:1px; flex:1; min-height:16px; background:var(--border2); margin:3px 0; }
+.tl-content h4 { font-size:13px; font-weight:700; color:#fff; margin-bottom:3px; }
+.tl-content p { font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted2); line-height:1.65; }
+
+/* ===== RANK LIST ===== */
+.ranklist { list-style:none; }
+.ranklist li { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); }
+.ranklist li:last-child { border-bottom:none; }
+.rank-n { font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--green); font-weight:500; flex-shrink:0; width:22px; margin-top:1px; }
+.rank-body h4 { font-size:13px; font-weight:600; color:#fff; margin-bottom:3px; }
+.rank-body p { font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted2); line-height:1.6; }
+
+/* ===== TREE ===== */
+.tree-item { display:flex; gap:14px; margin-bottom:14px; align-items:flex-start; }
+.tree-line { display:flex; flex-direction:column; align-items:center; flex-shrink:0; }
+.tree-dot { width:11px; height:11px; border-radius:50%; background:var(--green); }
+.tree-dot.o { background:var(--orange); }
+.tree-dot.b { background:var(--blue); }
+.tree-dot.p { background:var(--purple); }
+.tree-conn { width:1px; flex:1; min-height:18px; background:var(--border2); margin:3px 0; }
+.tree-content h4 { font-size:13px; font-weight:600; color:#fff; margin-bottom:3px; }
+.tree-content p { font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--muted2); line-height:1.65; }
+
+/* ===== COMPARE TABLE ===== */
+.ctable { width:100%; border-collapse:collapse; margin:14px 0; }
+.ctable th { font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted2); padding:8px 12px; text-align:left; border-bottom:1px solid var(--border2); }
+.ctable td { font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#8888b0; padding:9px 12px; border-bottom:1px solid var(--border); vertical-align:top; line-height:1.6; }
+.ctable tr:last-child td { border-bottom:none; }
+.ctable .lbl { color:#b0b0d0; font-weight:500; }
+
+/* ===== MOBILE ===== */
+@media(max-width:640px) {
+  .sidebar { display:none; }
+  .main { padding:24px 20px 60px; }
+  .topbar { padding:0 14px; }
+  .tab { padding:0 10px; font-size:10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">TRADING FRAMEWORK <span>SMC + ICT + PLAN</span></div>
+  <div class="tab-group">
+    <button class="tab active" onclick="switchView('v-teoria')">Teoría Base</button>
+    <div class="tab-divider"></div>
+    <button class="tab" onclick="switchView('v-plan')">Plan Operativo</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR (cambia con la vista) -->
+<aside class="sidebar" id="sidebar">
+  <!-- se rellena con JS -->
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+
+  <!-- =================== VISTA: TEORÍA =================== -->
+  <div id="v-teoria" class="view active">
+
+    <!-- T01: ORIGEN -->
+    <div id="t01" class="section active">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.01 — Linaje</span>
+        <h1>Origen & <em>árbol genealógico</em></h1>
+        <p>SMC e ICT no surgieron de la nada. Tienen raíces en más de un siglo de análisis institucional. Entender el árbol aclara por qué cada concepto existe.</p>
+      </div>
+      <div class="h2">El árbol genealógico</div>
+      <div class="tree-item">
+        <div class="tree-line"><div class="tree-dot"></div><div class="tree-conn"></div></div>
+        <div class="tree-content">
+          <h4>Richard Wyckoff — 1910s</h4>
+          <p>Primero en mapear cómo los "grandes operadores" mueven el mercado en ciclos: acumulación → markup → distribución → markdown. Introdujo el concepto de "smart money" y la trampa del Spring (falso quiebre bajista justo antes de subida). Lo que hoy SMC llama "liquidity grab" es exactamente el Spring de Wyckoff, un siglo después.</p>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-line"><div class="tree-dot o"></div><div class="tree-conn"></div></div>
+        <div class="tree-content">
+          <h4>Michael J. Huddleston (ICT) — 2000s–presente</h4>
+          <p>Modernizó las ideas de Wyckoff con terminología precisa y aplicaciones intraday. Creó ICT (Inner Circle Trader). Su premisa central: el precio es entregado algorítmicamente por instituciones, y el retail es la liquidez que necesitan. Desarrolló kill zones, order blocks, FVGs, PD arrays, AMD (Power of 3). Más de 1.8M de suscriptores. El nombre "Inner Circle Trader" viene de un curso de Larry Williams que le gustó.</p>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-line"><div class="tree-dot b"></div><div class="tree-conn"></div></div>
+        <div class="tree-content">
+          <h4>SMC — Comunidad, 2010s–presente</h4>
+          <p>A medida que ICT se difundió, la comunidad simplificó y reempaquetó sus ideas. "Smart Money Concepts" es el término umbrella. SMC es más open-source y accesible; ICT es el sistema original más rígido. La mayoría de traders SMC usan conceptos originados en ICT.</p>
+        </div>
+      </div>
+      <div class="tree-item">
+        <div class="tree-line"><div class="tree-dot p"></div></div>
+        <div class="tree-content">
+          <h4>Hoy — Framework híbrido</h4>
+          <p>Los traders más consistentes usan SMC para la estructura en TF alto e ICT para la ejecución intraday y el timing. "SMC da el mapa, ICT da el reloj."</p>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="h2">ICT/SMC vs análisis técnico clásico</div>
+      <div class="grid g2">
+        <div class="card a-red">
+          <span class="ctag r">Análisis técnico retail</span>
+          <h3>Lo que el retail cree</h3>
+          <ul>
+            <li>Soportes y resistencias se respetan</li>
+            <li>Double tops = reversión segura</li>
+            <li>Breakout = movimiento real</li>
+            <li>RSI sobrecomprado = vender</li>
+            <li>Los patrones se repiten solos</li>
+          </ul>
+        </div>
+        <div class="card a-green">
+          <span class="ctag">ICT / SMC</span>
+          <h3>Lo que realmente ocurre</h3>
+          <ul>
+            <li>Soportes = pools de liquidez para barrer</li>
+            <li>Double tops = trampas para cortos</li>
+            <li>Breakouts = manipulación institucional</li>
+            <li>Indicadores son rezagados y engañosos</li>
+            <li>El precio sigue a la liquidez</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote o">
+        <p>Si un banco necesita comprar 5.000 lotes, no puede hacer click en "comprar" sin mover el precio en su contra. Necesita vendedores. Hace caer el precio por debajo de un soporte, dispara los stops de longs → esas ventas forzadas son la liquidez que necesita para llenar su orden.</p>
+        <span>— La lógica central de todo el framework</span>
+      </div>
+    </div>
+
+    <!-- T02: FILOSOFÍA -->
+    <div id="t02" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.02 — Filosofía</span>
+        <h1>Las 3 ideas <em>que cambian todo</em></h1>
+        <p>Todo lo demás en ICT/SMC es derivado de estas tres premisas. Internalizarlas transforma la lectura del gráfico.</p>
+      </div>
+      <div class="h2">Idea 1 — El mercado no es aleatorio</div>
+      <div class="quote"><p>El precio es entregado algorítmicamente. No se mueve al azar: busca liquidez, la recoge, y luego se mueve en la dirección institucional. Siempre.</p></div>
+      <div class="card a-blue" style="margin-bottom:16px;">
+        <p>Lo que ICT llama IPDA (Interbank Price Delivery Algorithm) es la idea de que las instituciones tienen sistemas que entregan precio de forma predecible en ciertos horarios y hacia ciertos niveles. Esto explica por qué las kill zones funcionan: el mercado es más predecible a ciertas horas porque los algoritmos institucionales están activos entonces.</p>
+      </div>
+      <hr class="div">
+      <div class="h2">Idea 2 — El retail es la liquidez</div>
+      <div class="quote o"><p>Los traders retail no son contrincantes de los institucionales. Son el combustible. Sus stops, sus entradas en breakouts, sus órdenes en soportes — todo eso es la liquidez que las instituciones necesitan para ejecutar posiciones grandes.</p></div>
+      <div class="grid g3">
+        <div class="card a-orange"><span class="ctag o">Stop hunts</span><h3>Stops = liquidez</h3><p>El retail pone stops obvios encima de resistencias y debajo de soportes. Las instituciones los barren para conseguir ejecución a precios favorables.</p></div>
+        <div class="card a-blue"><span class="ctag b">False breakouts</span><h3>Breakouts = trampas</h3><p>El retail entra en breakouts. La institución usa esa liquidez para distribuir su posición en la dirección contraria al breakout.</p></div>
+        <div class="card a-purple"><span class="ctag p">Retail patterns</span><h3>Patrones = objetivos</h3><p>Double tops, triángulos, cabeza-hombros: son patrones predecibles para las instituciones porque siempre concentran stops y entradas en el mismo lado.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">Idea 3 — El ciclo AMD se repite siempre</div>
+      <p style="font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted2);line-height:1.7;margin-bottom:14px;">Desde 1 minuto hasta mensual, el mercado siempre sigue el mismo ciclo. Cambia la escala, no la lógica.</p>
+      <div class="grid g3">
+        <div class="card a-green"><span class="ctag">Fase 1</span><h3>Acumulación</h3><p>Rango lateral tranquilo. Institución construye posición silenciosamente. El retail se aburre o se pierde.</p></div>
+        <div class="card a-orange"><span class="ctag o">Fase 2</span><h3>Manipulación</h3><p>Ruptura falsa. Stop hunt. El retail entra en el lado equivocado. La institución recoge la liquidez necesaria.</p></div>
+        <div class="card a-blue"><span class="ctag b">Fase 3</span><h3>Distribución</h3><p>Movimiento real. La institución ejecuta. El precio se mueve con momentum. Esta es la única fase que paga.</p></div>
+      </div>
+    </div>
+
+    <!-- T03: ESTRUCTURA -->
+    <div id="t03" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.03 — Estructura</span>
+        <h1>Market Structure:<br><em>BOS, CHoCH & MSS</em></h1>
+        <p>La columna vertebral del análisis. Sin entender la estructura, no hay bias, no hay entrada válida.</p>
+      </div>
+      <div class="accord open" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bg">BOS</span><span class="accord-title">Break of Structure — Continuación de tendencia</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> El precio rompe un máximo previo en tendencia alcista (o un mínimo previo en tendencia bajista).</p>
+          <p><strong>Significa:</strong> La tendencia sigue intacta. Los institucionales continúan empujando en esa dirección. Es señal de continuación, no reversión.</p>
+          <p><strong>Uso práctico:</strong> Un BOS en TF alto confirma que una entrada en TF bajo va alineada con la estructura institucional.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bo">CHoCH</span><span class="accord-title">Change of Character — Primera señal de reversión</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> El precio rompe estructura en la dirección contraria a la tendencia vigente.</p>
+          <p><strong>Significa:</strong> La tendencia se debilitó. Puede estar cambiando. Es una advertencia, no una confirmación.</p>
+          <p><strong>Regla:</strong> No tradear agresivamente el cambio hasta ver un BOS en la nueva dirección. En el contexto AMD, el CHoCH post-manipulación es la señal de que la distribución empezó → gatillo de entrada.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bb">MSS</span><span class="accord-title">Market Structure Shift — Cambio confirmado</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> Un CHoCH confirmado por un BOS en la nueva dirección. La combinación de los dos.</p>
+          <p><strong>Uso práctico:</strong> El MSS en 5min o 15min, después de una barrida de liquidez, es el gatillo de entrada más fiable. Es la señal de que la distribución está en marcha.</p>
+        </div>
+      </div>
+      <div class="hbox b" style="margin-top:16px;">
+        <span class="hbox-title">🔑 Regla de oro de la estructura</span>
+        <p>Los Order Blocks son válidos solo cuando hay un BOS o CHoCH después de ellos. Eso prueba que realmente había actividad institucional. Sin ese breakout subsiguiente, no es un OB válido.</p>
+      </div>
+      <hr class="div">
+      <div class="h2">Estructura externa vs interna</div>
+      <div class="grid g2">
+        <div class="card a-green"><span class="ctag">HTF — Estructura externa</span><h3>Swing Highs & Lows</h3><ul><li>Máximos y mínimos en daily, 4H</li><li>Definen la tendencia macro</li><li>Son los pools de liquidez principales</li><li>Cambio aquí = gran reversión</li></ul></div>
+        <div class="card a-orange"><span class="ctag o">LTF — Estructura interna</span><h3>Internal Structure</h3><ul><li>Máximos y mínimos en 15m, 5m</li><li>Definen la micro-tendencia intraday</li><li>Usados para timing de entrada</li><li>CHoCH aquí = entrada potencial</li></ul></div>
+      </div>
+    </div>
+
+    <!-- T04: LIQUIDEZ -->
+    <div id="t04" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.04 — Liquidez</span>
+        <h1>Liquidez:<br><em>el combustible del mercado</em></h1>
+        <p>En ICT/SMC, la liquidez es un mapa de dónde están los stops del retail — y hacia dónde va el precio antes del movimiento real.</p>
+      </div>
+      <div class="quote"><p>El precio siempre se mueve hacia donde hay liquidez. Antes de cualquier reversión, siempre barre los stops del lado contrario.</p><span>— Principio fundamental de ICT</span></div>
+      <div class="accord open" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bg">BSL</span><span class="accord-title">Buy-Side Liquidity — Encima del precio</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Dónde se forma:</strong> Encima de máximos previos, equal highs, niveles psicológicos redondos, trendlines obvias. Los shorts ponen sus stops encima de los máximos.</p>
+          <p><strong>Cuándo se barre:</strong> En días con bias bajista: el precio sube primero para barrer BSL → luego cae con fuerza (Judas Swing alcista).</p>
+          <p><strong>Señal práctica:</strong> Si hay BSL encima y el bias es bajista, esperar que el precio suba para barrerla antes de entrar corto.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bo">SSL</span><span class="accord-title">Sell-Side Liquidity — Debajo del precio</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Dónde se forma:</strong> Debajo de mínimos previos, equal lows, soportes obvios. Los longs ponen sus stops debajo de los mínimos.</p>
+          <p><strong>Cuándo se barre:</strong> En días con bias alcista: el precio baja primero para barrer SSL → luego sube con fuerza (Judas Swing bajista).</p>
+          <p><strong>Señal práctica:</strong> Si hay SSL debajo y el bias es alcista, esperar que el precio baje para barrerla antes de entrar largo.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bb">Equal H/L</span><span class="accord-title">Equal Highs / Equal Lows — Trampas dobles</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué son?</strong> Dos o más máximos (o mínimos) al mismo nivel. El retail los ve como doble techo/piso y opera en consecuencia.</p>
+          <p><strong>Por qué son trampas:</strong> Precisamente porque son tan obvios, concentran una cantidad masiva de stops. Son un imán institucional.</p>
+          <p><strong>Regla SMC:</strong> Equal highs → BSL encima → probable barrida alcista primero. Equal lows → SSL debajo → probable barrida bajista primero.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bp">Inducement</span><span class="accord-title">Inducement — Liquidez interna / trampa para el retail</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> Un máximo o mínimo menor que el precio crea deliberadamente para atraer al retail al trade equivocado antes del movimiento real.</p>
+          <p><strong>Pregunta clave antes de entrar:</strong> ¿Este nivel es el objetivo real o es un inducement que va a ser barrido primero?</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- T05: ORDER BLOCKS -->
+    <div id="t05" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.05 — PD Arrays</span>
+        <h1>Order Blocks, FVG<br><em>& Breaker Blocks</em></h1>
+        <p>Los "footprints" institucionales. Zonas donde las instituciones dejaron órdenes pendientes, y hacia donde el precio suele volver antes de continuar.</p>
+      </div>
+      <div class="accord open" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bg">OB Alcista</span><span class="accord-title">Bullish Order Block — Zona de demanda institucional</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Definición:</strong> La última vela bajista (roja) antes de un movimiento impulsivo alcista fuerte.</p>
+          <p><strong>Por qué funciona:</strong> Ahí los institucionales colocaron órdenes de compra masivas. Cuando el precio vuelve, hay órdenes sin ejecutar que actúan como soporte.</p>
+          <p><strong>Cómo confirmarlo:</strong></p>
+          <ul><li>Fuerte desplazamiento alcista después</li><li>Ruptura de estructura (BOS) en la misma dirección</li><li>Idealmente un FVG en el movimiento posterior</li><li>Alineado con la tendencia en TF alto</li></ul>
+          <p><strong>Invalidación:</strong> Si el precio cierra por debajo del piso del OB alcista.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bo">OB Bajista</span><span class="accord-title">Bearish Order Block — Zona de oferta institucional</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Definición:</strong> La última vela alcista (verde) antes de un movimiento impulsivo bajista fuerte.</p>
+          <p><strong>Uso:</strong> Cuando el precio retrocede al OB bajista desde abajo → zona de resistencia/oferta.</p>
+          <p><strong>Invalidación:</strong> Si el precio cierra por encima del techo del OB bajista.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bb">FVG</span><span class="accord-title">Fair Value Gap — Desequilibrio de 3 velas</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Definición:</strong> La mecha de la vela 1 NO se cruza con la mecha de la vela 3. El espacio entre ambas es el FVG.</p>
+          <p><strong>Por qué existe:</strong> Durante movimientos muy rápidos, el mercado no pudo encontrar suficientes contrapartes. Hay órdenes institucionales sin completar en esa zona.</p>
+          <p><strong>Uso básico:</strong> El precio suele volver al FVG para "rebalancear" antes de continuar. Zona de entrada clásica.</p>
+          <p><strong>FVG → IFVG:</strong> Si el precio respeta el FVG → FVG clásico. Si lo rompe → se invierte, pasa a ser IFVG.</p>
+        </div>
+      </div>
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bp">Breaker Block</span><span class="accord-title">Breaker Block — Order Block fallido que invierte su rol</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> Un Order Block que el precio rompe en lugar de respetar. Al ser violado, se invierte: un OB alcista roto → zona de resistencia (breaker bajista).</p>
+          <p><strong>Analogía:</strong> El Breaker Block es para Order Blocks lo que el IFVG es para FVGs — la versión invertida del concepto original.</p>
+          <p><strong>Entrada:</strong> El precio retorna al Breaker desde el lado opuesto → entrada en la dirección del nuevo movimiento.</p>
+        </div>
+      </div>
+      <div class="hbox" style="margin-top:16px;">
+        <span class="hbox-title">📐 Jerarquía de PD Arrays (mayor a menor probabilidad)</span>
+        <ul>
+          <li><strong>1. OTE (62–79% Fib)</strong> — Más alta probabilidad por precio en discount + Fibonacci</li>
+          <li><strong>2. FVG</strong> — Primer FVG del desplazamiento. Muy alta probabilidad</li>
+          <li><strong>3. Order Block</strong> — Alta probabilidad con confluencia de estructura</li>
+          <li><strong>4. Breaker Block</strong> — OB invertido. Alta probabilidad con cambio de estructura</li>
+          <li><strong>5. IFVG</strong> — FVG invertido. Máxima probabilidad cuando sigue a una barrida de liquidez</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- T06: PREMIUM/DISCOUNT -->
+    <div id="t06" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.06 — Zonas</span>
+        <h1>Premium, Discount<br><em>& OTE</em></h1>
+        <p>El filtro que determina si una zona de entrada es de alta o baja probabilidad. Comprar caro y vender barato es el error del retail.</p>
+      </div>
+      <div class="quote b"><p>Comprar en descuento, vender en premium. No perseguir el precio. Esperar que el precio llegue a vos.</p><span>— Principio central del OTE</span></div>
+      <div class="grid g2">
+        <div class="card a-green"><span class="ctag">Discount (tendencia alcista)</span><h3>Zona de compra</h3><p>Mitad inferior del rango. El precio está "barato". Los institucionales compran aquí. Buscar OBs o FVGs en discount para entradas largas.</p></div>
+        <div class="card a-orange"><span class="ctag o">Premium (tendencia bajista)</span><h3>Zona de venta</h3><p>Mitad superior del rango. El precio está "caro". Los institucionales venden aquí. Buscar OBs o FVGs en premium para entradas cortas.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">OTE — Optimal Trade Entry</div>
+      <div class="accord open" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge by">OTE</span><span class="accord-title">Zona 62–79% Fibonacci — La entrada óptima</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>¿Qué es?</strong> La zona entre el 62% y 79% de retroceso Fibonacci del swing previo. El nivel más específico es el 70.5%.</p>
+          <p><strong>Cómo aplicarlo:</strong></p>
+          <ul>
+            <li>Identificar el swing completo (mínimo a máximo en alcista, o máximo a mínimo en bajista)</li>
+            <li>Trazar Fibonacci sobre ese swing</li>
+            <li>La zona 62–79% es el OTE</li>
+            <li>Buscar dentro del OTE un OB o FVG para entrar</li>
+          </ul>
+          <p><strong>Por qué funciona:</strong> Combina precio de descuento con confluencia Fibonacci. Las entradas en OTE pasan menos tiempo en drawdown.</p>
+          <p><strong>Límite:</strong> Si el precio llega al 100% del retroceso, el swing previo posiblemente se invalidó.</p>
+        </div>
+      </div>
+      <div class="hbox o">
+        <span class="hbox-title">⚡ Confluencia máxima de entrada</span>
+        <p>La entrada de más alta probabilidad en ICT: <strong>OB o FVG dentro del OTE (62–79%), en zona discount (compra) o premium (venta), durante una kill zone.</strong> Esa triple confluencia es el "HTF PD Array tap".</p>
+      </div>
+    </div>
+
+    <!-- T07: TIEMPO -->
+    <div id="t07" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.07 — Timing</span>
+        <h1>Tiempo & Kill Zones:<br><em>ICT le da el reloj a SMC</em></h1>
+        <p>No basta con tener la zona correcta. Hay que estar en el momento correcto. Esto es lo que diferencia a ICT de todo lo demás.</p>
+      </div>
+      <div class="quote"><p>"SMC te da el mapa. ICT te da el reloj. Sin el reloj, el mapa no sirve."</p></div>
+      <div class="grid">
+        <div class="card a-blue"><span class="ctag b">Asian Session · 20:00–23:00 EST</span><h3>Acumulación — No operar</h3><p>El precio consolida. Se forma el rango asiático: un máximo (BSL) y un mínimo (SSL). Son los pools de liquidez que London va a barrer. Solo observar y marcar niveles.</p></div>
+        <div class="card a-orange" style="border-left-width:4px;"><span class="ctag o">★ London Kill Zone · 02:00–05:00 EST</span><h3>Ventana principal</h3><p>La más poderosa. London barre un lado del rango asiático (Judas Swing), luego el precio se mueve con fuerza en la dirección real. Ocurre 3–4 de cada 5 días. EUR/USD y GBP/USD tienen sus movimientos más limpios aquí.</p></div>
+        <div class="card a-green" style="border-left-width:4px;"><span class="ctag">★ New York Kill Zone · 08:30–11:00 EST</span><h3>Segunda ventana</h3><p>Segunda ventana de alta probabilidad. Si el setup no apareció en London, NY da una segunda chance. Alta volatilidad en índices (NQ, ES). El 08:30 EST marca apertura de datos económicos USA.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">El Judas Swing</div>
+      <div class="grid g2">
+        <div class="card a-orange"><span class="ctag o">Día Alcista — Judas bajista</span><h3>Primero cae, luego sube</h3><ul><li>Bias: alcista</li><li>London barre el SSL (mínimos asiáticos)</li><li>Longs son parados</li><li>Breakout sellers entran corto</li><li>Precio revierte → sube con fuerza</li><li>Entrada: retroceso al IFVG/FVG post-barrida</li></ul></div>
+        <div class="card a-red"><span class="ctag r">Día Bajista — Judas alcista</span><h3>Primero sube, luego cae</h3><ul><li>Bias: bajista</li><li>London barre el BSL (máximos asiáticos)</li><li>Shorts son parados</li><li>Breakout buyers entran largo</li><li>Precio revierte → cae con fuerza</li><li>Entrada: retroceso al IFVG/FVG post-barrida</li></ul></div>
+      </div>
+    </div>
+
+    <!-- T07B: SMT DIVERGENCE -->
+    <div id="t07b" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.07B — Confirmación</span>
+        <h1>SMT Divergence:<br><em>Smart Money Technique</em></h1>
+        <p>Una capa extra de confirmación para el sweep de liquidez. Cuando dos activos correlacionados dejan de moverse en sincronía, eso revela la mano institucional antes de que el precio revierta.</p>
+      </div>
+
+      <div class="accord open" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bg">SMT</span><span class="accord-title">¿Qué es el SMT Divergence?</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Definición:</strong> Análisis de pares correlacionados para identificar cuándo el mercado fuerza a un activo a hacer un nuevo máximo o mínimo que su contraparte correlacionada se niega a confirmar.</p>
+          <p><strong>Premisa:</strong> En condiciones normales, los activos correlacionados se mueven en conjunto. Si uno hace un nuevo máximo/mínimo y el otro no lo confirma, ese desajuste estructural es la señal.</p>
+          <p><strong>Lo que revela:</strong> El máximo/mínimo "no confirmado" está diseñado — es un sweep de liquidez para distribución institucional, no una continuación genuina del movimiento.</p>
+        </div>
+      </div>
+
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bo">Bearish SMT</span><span class="accord-title">Divergencia bajista — Reversión a la baja</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Patrón:</strong> El activo A hace un nuevo máximo (higher high). El activo B correlacionado NO logra hacer un nuevo máximo.</p>
+          <p><strong>Lectura:</strong> El máximo de A fue un sweep de BSL, no fuerza real. B "se niega" porque la institución ya está distribuyendo en corto.</p>
+          <p><strong>Acción:</strong> Esperar CHoCH/MSS en 1m–5m en el activo que diverge (A), confirmar con FVG/IFVG, entrar corto con SL arriba del sweep.</p>
+        </div>
+      </div>
+
+      <div class="accord" onclick="tog(this)">
+        <div class="accord-hd"><span class="badge bb">Bullish SMT</span><span class="accord-title">Divergencia alcista — Reversión al alza</span><span class="accord-arrow">▶</span></div>
+        <div class="accord-body">
+          <p><strong>Patrón:</strong> El activo A hace un nuevo mínimo (lower low). El activo B correlacionado NO logra hacer un nuevo mínimo.</p>
+          <p><strong>Lectura:</strong> El mínimo de A fue un sweep de SSL, no debilidad real. B "se niega" porque la institución ya está acumulando para subir.</p>
+          <p><strong>Acción:</strong> Esperar CHoCH/MSS en 1m–5m en el activo que diverge (A), confirmar con FVG/IFVG, entrar largo con SL debajo del sweep.</p>
+        </div>
+      </div>
+
+      <hr class="div">
+      <div class="h2">Pares correlacionados estándar</div>
+      <div class="grid g2">
+        <div class="card a-green"><span class="ctag">Índices</span><h3>NQ vs ES</h3><p>El par original con el que ICT introdujo el concepto en 2022. Nasdaq 100 vs S&P 500 — correlación muy estrecha y delivery horario predecible. El par más limpio para SMT.</p></div>
+        <div class="card a-blue"><span class="ctag b">Forex</span><h3>EUR/USD vs GBP/USD</h3><p>El par estándar en forex. Ambos son "europa vs dólar" y normalmente se mueven juntos. Cualquier divergencia entre ambos es la señal clásica de SMT.</p></div>
+        <div class="card a-orange"><span class="ctag o">Metales</span><h3>XAU/USD vs XAG/USD</h3><p>Oro vs plata. Correlación fuerte por ser ambos metales preciosos. Útil cuando se opera oro como instrumento principal.</p></div>
+        <div class="card a-purple"><span class="ctag p">Cripto</span><h3>BTC vs ETH</h3><p>Bitcoin vs Ethereum. También BTC vs DXY como par inverso. Funciona igual: divergencia = sweep diseñado.</p></div>
+      </div>
+
+      <div class="hbox b">
+        <span class="hbox-title">⚠️ Caso especial — Correlación inversa</span>
+        <p>Si comparás un par directo contra uno inverso (ej. EUR/USD vs DXY — el índice dólar), la lectura se invierte: hay que comparar los mínimos de uno contra los máximos del otro, no máximo-con-máximo. Confirmar siempre el tipo de correlación (positiva o inversa) antes de leer la divergencia.</p>
+      </div>
+
+      <hr class="div">
+      <div class="h2">Cómo integrarlo al flujo de entrada</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>1. Tener el bias y el par correlacionado abierto</h4><p>Antes de la kill zone, tener en pantalla el activo a operar junto a su par correlacionado (ej. NQ + ES, o EUR/USD + GBP/USD).</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot o"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>2. Durante el Judas Swing, comparar el sweep</h4><p>Cuando el precio barre liquidez (BSL o SSL), revisar si el par correlacionado hizo lo mismo. Si NO lo confirmó → divergencia SMT.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot p"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>3. Usarlo como filtro de calidad, no como gatillo solo</h4><p>SMT no sustituye al CHoCH/MSS ni al IFVG — los refuerza. Si hay divergencia + CHoCH + IFVG en zona discount/premium durante kill zone → confluencia máxima.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot"></div></div><div class="tl-content"><h4>4. Entrada con la misma gestión de siempre</h4><p>SL arriba/debajo del sweep, TP en próximo pool de liquidez, R/R validado, 0.5% de riesgo.</p></div></div>
+      </div>
+
+      <div class="hbox">
+        <span class="hbox-title">✓ Checklist SMT</span>
+        <ul>
+          <li>¿Tengo el par correlacionado correcto para el activo que opero?</li>
+          <li>¿La correlación es positiva o inversa? (ajustar lectura)</li>
+          <li>¿Hubo un sweep en mi activo que el correlacionado NO confirmó?</li>
+          <li>¿Hay CHoCH/MSS en LTF en el activo que diverge?</li>
+          <li>¿Coincide con kill zone y zona discount/premium?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- T08: SMC vs ICT -->
+    <div id="t08" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.08 — Comparación</span>
+        <h1>SMC vs ICT:<br><em>mapa y reloj</em></h1>
+        <p>No son opuestos. Son complementarios. La diferencia práctica determina cómo combinarlos.</p>
+      </div>
+      <table class="ctable">
+        <thead><tr><th>Dimensión</th><th>SMC</th><th>ICT</th></tr></thead>
+        <tbody>
+          <tr><td class="lbl">Origen</td><td>Comunidad (derivado de ICT)</td><td>Michael J. Huddleston</td></tr>
+          <tr><td class="lbl">Foco</td><td>Estructura y zonas de precio</td><td>Tiempo + precio + algoritmo</td></tr>
+          <tr><td class="lbl">Diferenciador</td><td>Más visual, accesible, open-source</td><td>Kill zones, PO3, IPDA — el timing</td></tr>
+          <tr><td class="lbl">Uso ideal</td><td>TF altos: estructura y bias</td><td>TF bajos: ejecución y timing</td></tr>
+          <tr><td class="lbl">Wyckoff</td><td>Integra fases Wyckoff explícitamente</td><td>Implícito en el AMD y el modelo</td></tr>
+          <tr><td class="lbl">Para empezar</td><td>Más accesible para principiantes</td><td>Más curva pero más preciso</td></tr>
+        </tbody>
+      </table>
+      <div class="hbox">
+        <span class="hbox-title">✓ Cómo combinarlos</span>
+        <ul>
+          <li><strong>SMC en HTF (daily, 4H, 1H):</strong> Tendencia, bias, zonas premium/discount, OBs principales, pools de liquidez</li>
+          <li><strong>ICT en LTF (15m, 5m):</strong> Kill zone, Judas Swing, FVG/IFVG post-barrida, entrada con MSS</li>
+        </ul>
+      </div>
+      <hr class="div">
+      <div class="h2">Lo que el framework NO garantiza</div>
+      <div class="grid g2">
+        <div class="card a-red"><span class="ctag r">Mitos frecuentes</span><h3>Creencias incorrectas</h3><ul><li>No es una conspiración de bancos</li><li>No tiene 100% de win rate</li><li>No funciona sin gestión de capital</li><li>No es mecánico — requiere criterio</li><li>No reemplaza el pensamiento propio</li></ul></div>
+        <div class="card a-green"><span class="ctag">Lo que sí es</span><h3>Descripción honesta</h3><ul><li>Framework de lectura con lógica interna sólida</li><li>Forma de identificar zonas de alta probabilidad</li><li>Metodología que mejora el R/R si se aplica bien</li><li>Sistema que requiere práctica y journal</li></ul></div>
+      </div>
+    </div>
+
+    <!-- T09: GLOSARIO -->
+    <div id="t09" class="section">
+      <div class="page-header">
+        <span class="page-tag">Módulo T.09 — Glosario</span>
+        <h1>Glosario completo<br><em>SMC / ICT</em></h1>
+        <p>Todos los términos del framework en un solo lugar. La referencia rápida para no perderse en la terminología.</p>
+      </div>
+      <div class="grid g2">
+        <div class="card"><span class="ctag">Estructura</span><ul><li><strong>BOS</strong> — Break of Structure (continuación)</li><li><strong>CHoCH</strong> — Change of Character (reversión)</li><li><strong>MSS</strong> — Market Structure Shift (confirmado)</li><li><strong>Swing H/L</strong> — Máximos y mínimos estructurales</li><li><strong>Internal Structure</strong> — Estructura en LTF</li></ul></div>
+        <div class="card"><span class="ctag">Liquidez</span><ul><li><strong>BSL</strong> — Buy-Side Liquidity</li><li><strong>SSL</strong> — Sell-Side Liquidity</li><li><strong>Equal H/L</strong> — Trampas dobles</li><li><strong>Inducement</strong> — Liquidez interna/trampa</li><li><strong>Stop Hunt</strong> — Barrida de stops</li></ul></div>
+        <div class="card"><span class="ctag">Zonas de entrada (PD Arrays)</span><ul><li><strong>OB</strong> — Order Block</li><li><strong>FVG</strong> — Fair Value Gap</li><li><strong>IFVG</strong> — Inversion Fair Value Gap</li><li><strong>BB</strong> — Breaker Block</li><li><strong>OTE</strong> — Optimal Trade Entry (62–79%)</li></ul></div>
+        <div class="card"><span class="ctag">Timing y sesiones</span><ul><li><strong>Kill Zone</strong> — Ventana de alta probabilidad</li><li><strong>Judas Swing</strong> — Manipulación de sesión</li><li><strong>AMD / PO3</strong> — Power of 3</li><li><strong>IPDA</strong> — Algoritmo institucional</li><li><strong>Premium/Discount</strong> — Zonas de precio relativo</li><li><strong>SMT</strong> — Smart Money Technique (divergencia entre correlacionados)</li></ul></div>
+      </div>
+      <hr class="div">
+      <div class="h2">Flujo completo de análisis (macro a micro)</div>
+      <ul class="ranklist">
+        <li><span class="rank-n">01</span><div class="rank-body"><h4>Ciclo macro (Wyckoff / Weekly)</h4><p>¿En qué fase del ciclo estamos? Acumulación, markup, distribución o markdown. Define el sesgo estructural de largo plazo.</p></div></li>
+        <li><span class="rank-n">02</span><div class="rank-body"><h4>Estructura HTF — SMC en daily/4H</h4><p>BOS o CHoCH recientes. ¿Tendencia alcista o bajista? ¿Precio en premium o discount? Marcar pools de liquidez principales.</p></div></li>
+        <li><span class="rank-n">03</span><div class="rank-body"><h4>Daily Bias — Dirección del día</h4><p>¿Hacia dónde va el precio hoy? ¿Hay liquidez que debe ser barrida primero? ¿Hay FVGs sin llenar como draw on liquidity?</p></div></li>
+        <li><span class="rank-n">04</span><div class="rank-body"><h4>Asian Range — Kill Zone</h4><p>Marcar el rango asiático: BSL encima, SSL abajo. Son los niveles que London va a barrer. Identificar cuál es más probable según el bias.</p></div></li>
+        <li><span class="rank-n">05</span><div class="rank-body"><h4>Judas Swing — La manipulación</h4><p>London abre. El precio se mueve en dirección contraria al bias → barre la liquidez correcta → CHoCH/MSS en LTF. Este es el setup. No entrar antes de que se confirme.</p></div></li>
+        <li><span class="rank-n">06</span><div class="rank-body"><h4>PD Array — La zona de entrada</h4><p>Después del MSS: FVG o IFVG formado durante la manipulación. Confirmar que está en discount (compra) o premium (venta). Validar con OTE si corresponde.</p></div></li>
+        <li><span class="rank-n">07</span><div class="rank-body"><h4>Entrada + Gestión</h4><p>SL debajo del FVG/IFVG o extremo de la manipulación. TP en próximo pool de liquidez. R/R mínimo 1:1, ideal 1:2. Riesgo 0.5% de la cuenta.</p></div></li>
+      </ul>
+    </div>
+
+  </div><!-- /v-teoria -->
+
+  <!-- =================== VISTA: PLAN =================== -->
+  <div id="v-plan" class="view">
+
+    <!-- P00: INTRO -->
+    <div id="p00" class="section active">
+      <div class="page-header">
+        <span class="page-tag orange">Plan Operativo — Intro</span>
+        <h1>La <em>filosofía</em> del plan</h1>
+        <p>Antes de la estrategia, entender el sistema. Todo lo que sigue se apoya en estas premisas.</p>
+      </div>
+      <div class="quote o"><p>"El objetivo del trading no es tener la razón. Es ganar más dinero del que perdés."</p></div>
+      <div class="quote"><p>"Mientras más sabes, peor operás. Los resultados son la única métrica real."</p></div>
+      <div class="grid g2">
+        <div class="card a-green"><span class="ctag">Modelo Prop Firm</span><h3>El sistema</h3><p>La firma pone el capital. Vos pagás la prueba. Si la pasás y cumplís los requisitos, retirás. El objetivo es <em>replicar</em> un proceso consistente, no innovar.</p></div>
+        <div class="card a-orange"><span class="ctag o">El Replicador</span><h3>La ventaja</h3><p>La ventaja no viene de ser brillante. Viene de hacer exactamente lo mismo vez tras vez. Consistencia sobre creatividad. El journal es la herramienta de replicación.</p></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-val">3</div><div class="stat-lbl">Bloques del plan</div></div>
+        <div class="stat"><div class="stat-val o">90'</div><div class="stat-lbl">Ventana operativa</div></div>
+        <div class="stat"><div class="stat-val p">0.5%</div><div class="stat-lbl">Riesgo / trade</div></div>
+        <div class="stat"><div class="stat-val">1%</div><div class="stat-lbl">Límite diario</div></div>
+        <div class="stat"><div class="stat-val o">1:2</div><div class="stat-lbl">R/R máximo</div></div>
+      </div>
+    </div>
+
+    <!-- P01: BIAS -->
+    <div id="p01" class="section">
+      <div class="page-header">
+        <span class="page-tag orange">Bloque 01 — Análisis</span>
+        <h1>Bias & <em>Análisis</em></h1>
+        <p>Determinar la dirección del día antes de buscar cualquier entrada. Sin bias claro, no hay trade.</p>
+      </div>
+      <div class="h2">¿Cómo determinar el Daily Bias?</div>
+      <div class="grid g2">
+        <div class="card a-green"><span class="ctag">Método 1</span><h3>Vela del día previo</h3><p>Si cerró fuerte y cerca del máximo → bias alcista. Si cerró fuerte y cerca del mínimo → bias bajista. Punto de partida más simple.</p></div>
+        <div class="card a-purple"><span class="ctag p">Método 2</span><h3>BOS / CHoCH en Daily/4H</h3><p>Cuando el mercado rompe un máximo o mínimo clave y barre liquidez, el bias probable se invierte. Después de una barrida, el mercado revierte.</p></div>
+        <div class="card a-orange"><span class="ctag o">Método 3</span><h3>Premium / Discount</h3><p>Precio en zona de descuento → bias alcista. Precio en zona premium → bias bajista. Comprar barato, vender caro.</p></div>
+        <div class="card a-blue"><span class="ctag b">Método 4</span><h3>Draw on Liquidity</h3><p>¿Hacia qué pool de liquidez apunta el mercado? El precio se mueve hacia donde hay más stops: equal highs/lows, máximos/mínimos previos, redondos.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">Top-Down Analysis — Las temporalidades</div>
+      <div class="flow">
+        <div class="flow-step"><div class="flow-n">TF 01</div><div class="flow-lbl">Weekly/Monthly</div><div class="flow-desc">Contexto macro. No operar aquí.</div></div>
+        <div class="flow-step"><div class="flow-n">TF 02</div><div class="flow-lbl">Daily</div><div class="flow-desc">Determinar bias. Marcar máximos, mínimos y FVGs.</div></div>
+        <div class="flow-step"><div class="flow-n">TF 03</div><div class="flow-lbl">4H / 1H</div><div class="flow-desc">Confirmar estructura. Zonas de reacción.</div></div>
+        <div class="flow-step"><div class="flow-n">TF 04</div><div class="flow-lbl">15m / 5m</div><div class="flow-desc">Ejecución. IFVG, entrada, SL, TP.</div></div>
+      </div>
+      <hr class="div">
+      <div class="h2">Sesiones — Kill Zones</div>
+      <div class="grid g3">
+        <div class="card a-blue"><span class="ctag b">Asiática · 20:00–23:00 EST</span><h3>Acumulación</h3><p>Rango tranquilo. Los máximos y mínimos de esta sesión son los pools que London va a barrer. No operar. Solo marcar BSL y SSL.</p></div>
+        <div class="card a-orange" style="border-left-width:4px;"><span class="ctag o">★ London · 02:00–05:00 EST</span><h3>Ventana principal</h3><p>London barre el rango asiático (Judas Swing) y genera el movimiento real del día. Ocurre 3–4 de cada 5 días. Ventana de 90 minutos activa.</p></div>
+        <div class="card a-green" style="border-left-width:4px;"><span class="ctag">★ NY · 08:30–11:00 EST</span><h3>Segunda ventana</h3><p>Si el setup no apareció en London, NY es la segunda chance. Alta volatilidad especialmente en índices. Ventana de 90 minutos activa.</p></div>
+      </div>
+      <div class="hbox">
+        <span class="hbox-title">✓ Checklist de Bias</span>
+        <ul>
+          <li>¿Cuál es la tendencia en daily y 4H?</li>
+          <li>¿El precio está en zona premium o discount?</li>
+          <li>¿Hay FVGs sin llenar en dirección del bias?</li>
+          <li>¿Dónde está la liquidez más cercana?</li>
+          <li>¿Hubo barrida reciente que cambie el bias?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- P02: ENTRADA -->
+    <div id="p02" class="section">
+      <div class="page-header">
+        <span class="page-tag orange">Bloque 02 — Entrada</span>
+        <h1>Entrada:<br><em>AMD + IFVG</em></h1>
+        <p>La estrategia de entrada. Solo buscar trades dentro de la manipulación — nunca antes, nunca después.</p>
+      </div>
+      <div class="h2">Las 3 fases AMD aplicadas al intraday</div>
+      <div class="grid g3">
+        <div class="card a-green"><span class="ctag">Acumulación</span><h3>Rango consolidado</h3><p>Precio en rango estrecho. Institución construye posición. Se identifica por los cuerpos de velas (no mechas). No operar.</p></div>
+        <div class="card a-orange"><span class="ctag o">Manipulación — La trampa</span><h3>Ruptura falsa</h3><p>Stop hunt en dirección contraria al bias. El retail entra equivocado. Aquí se forma el IFVG de entrada. No entrar hasta que complete.</p></div>
+        <div class="card a-blue"><span class="ctag b">Distribución — El pago</span><h3>Movimiento real</h3><p>El precio revierte y se mueve en la dirección institucional. La entrada ya fue tomada. Esta es la única fase que paga.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">El IFVG — Mecánica de entrada</div>
+      <div class="grid g2">
+        <div class="card a-blue"><span class="ctag b">FVG (paso previo)</span><h3>Fair Value Gap</h3><p>3 velas consecutivas donde la mecha de la vela 1 NO se cruza con la mecha de la vela 3. El espacio entre ellas es el gap. Zona de reequilibrio institucional.</p></div>
+        <div class="card a-orange"><span class="ctag o">IFVG (la inversión)</span><h3>Inversion Fair Value Gap</h3><p>Cuando el precio rompe a través del FVG en lugar de respetarlo. El FVG queda invalidado y se invierte: soporte → resistencia (o al revés). Zona de reentrada institucional.</p></div>
+      </div>
+      <div class="hbox b">
+        <span class="hbox-title">📐 Definición técnica (según la clase)</span>
+        <p><strong>"La mecha de la primera vela no logra cruzarse con la mecha de la tercera."</strong></p><br>
+        <p>El IFVG es válido si el mercado continúa el movimiento principal (distribución). Si no lo hace → se invalida.</p>
+      </div>
+      <hr class="div">
+      <div class="h2">Proceso de entrada — paso a paso</div>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>1. Confirmar Bias del día</h4><p>Daily + 4H. ¿Alcista o bajista? Sin esto, todo lo que sigue no sirve. Marcar BSL y SSL.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot o"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>2. Identificar Liquidez</h4><p>Rango asiático, máximos/mínimos del día anterior, redondos psicológicos. Son los objetivos institucionales.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot o"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>3. Esperar la Manipulación</h4><p>Dentro del kill zone (London o NY). El precio debe barrer liquidez en dirección contraria al bias. No entrar antes de que complete la barrida.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot p"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>4. Identificar el IFVG</h4><p>Después de la barrida, el precio se desplaza con fuerza (displacement). Buscar el FVG formado durante ese desplazamiento. Retroceso a esa zona = IFVG de entrada.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot"></div><div class="tl-connector"></div></div><div class="tl-content"><h4>5. Confirmar con cambio de estructura</h4><p>En 5m o 15m: BOS o CHoCH en dirección del bias. La entrada va en el retroceso al IFVG.</p></div></div>
+        <div class="tl-item"><div class="tl-left"><div class="tl-dot"></div></div><div class="tl-content"><h4>6. Validar matemáticamente SL y TP</h4><p>SL debajo del IFVG (o extremo de la manipulación). TP en próximo pool de liquidez. R/R mínimo 1:1 o 1:2.</p></div></div>
+      </div>
+      <div class="hbox o">
+        <span class="hbox-title">⚠️ Cuándo el IFVG se invalida</span>
+        <ul>
+          <li>Si el precio vuelve a romper el extremo de la manipulación → setup cancelado</li>
+          <li>Si el precio no logra continuar la distribución → salida</li>
+          <li>Si el bias del día cambió (nueva barrida inesperada) → no entrar</li>
+          <li>Si el setup aparece fuera del kill zone → menor probabilidad</li>
+        </ul>
+      </div>
+      <div class="hbox">
+        <span class="hbox-title">✓ Checklist de Entrada</span>
+        <ul>
+          <li>¿Bias confirmado en TF alto?</li>
+          <li>¿Estoy dentro de una kill zone?</li>
+          <li>¿Se completó la barrida de liquidez?</li>
+          <li>¿Hay un IFVG en dirección del bias?</li>
+          <li>¿El R/R es al menos 1:1?</li>
+          <li>¿Validé matemáticamente SL y TP?</li>
+          <li>(Extra) ¿Hay SMT divergence con el par correlacionado que confirme el sweep?</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- P03: GESTIÓN -->
+    <div id="p03" class="section">
+      <div class="page-header">
+        <span class="page-tag orange">Bloque 03 — Gestión</span>
+        <h1>Gestión del <em>capital</em></h1>
+        <p>Las reglas numéricas son la ventaja real. La estrategia sin gestión no existe en prop firm. Las reglas de Fede son conservadoras a propósito.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-val p">0.5%</div><div class="stat-lbl">Riesgo / trade</div></div>
+        <div class="stat"><div class="stat-val o">1%</div><div class="stat-lbl">Pérdida diaria máx</div></div>
+        <div class="stat"><div class="stat-val">2</div><div class="stat-lbl">Pérdidas máx/día</div></div>
+        <div class="stat"><div class="stat-val o">1</div><div class="stat-lbl">Winner → salir</div></div>
+        <div class="stat"><div class="stat-val b">1:2</div><div class="stat-lbl">R/R objetivo</div></div>
+      </div>
+      <hr class="div">
+      <div class="grid g2">
+        <div class="card a-purple"><span class="ctag p">Regla 1</span><h3>Riesgo por trade: 0.5%</h3><p>$100k → $500 por trade. El extremo conservador del estándar de industria (0.5–1%). Correcto para la etapa de evaluación: protege el drawdown aunque encadenes pérdidas.</p></div>
+        <div class="card a-orange"><span class="ctag o">Regla 2</span><h3>Límite diario: 1%</h3><p>Dos pérdidas de 0.5% = 1% caída diaria máxima. Al llegar, cerrar el día. Sin recuperación intradía. Protege contra el trading emocional que destruye cuentas de prop firm.</p></div>
+        <div class="card a-green"><span class="ctag">Regla 3</span><h3>1 trade ganador → salir</h3><p>La más difícil psicológicamente. Un winner y se termina el día. Evita sobreoperar cuando el ego está arriba. El mercado siempre va a estar mañana; la cuenta puede no estarlo.</p></div>
+        <div class="card a-red"><span class="ctag r">Regla 4</span><h3>Máximo 2 pérdidas/día</h3><p>Si el día no da, no da. Dos stops out y se cierra el análisis. Intentar recuperar intradía es uno de los patrones más comunes que hacen perder las cuentas de evaluación.</p></div>
+      </div>
+      <hr class="div">
+      <div class="h2">R/R — Validación matemática</div>
+      <div class="grid g2">
+        <div class="card a-blue"><span class="ctag b">R/R 1:1 — Mínimo aceptable</span><h3>Umbral de rentabilidad</h3><p>Win rate necesario: &gt;50%. Útil en mercados con mucho ruido o setups con TP corto. Requiere alta tasa de aciertos para ser rentable.</p></div>
+        <div class="card a-orange"><span class="ctag o">R/R 1:2 — Objetivo principal</span><h3>El edge matemático</h3><p>Win rate necesario para ser rentable: solo 34%. Con aciertos del 50%, la ganancia es 2x. Este es el R/R estándar en el framework ICT con distribución completa.</p></div>
+      </div>
+      <div class="hbox b">
+        <span class="hbox-title">📊 Position sizing — Cómo calcular lotes</span>
+        <ul>
+          <li><strong>1.</strong> Definir SL en pips basado en la estructura (IFVG)</li>
+          <li><strong>2.</strong> Calcular valor del pip en el instrumento</li>
+          <li><strong>3.</strong> Dividir riesgo en $ entre (SL pips × valor pip)</li>
+          <li><strong>Ejemplo:</strong> EUR/USD, SL 20 pips, pip = $10 → $500 / (20×$10) = 2.5 lots</li>
+        </ul>
+      </div>
+      <hr class="div">
+      <div class="h2">Contexto Prop Firm — Lo que protege el plan</div>
+      <div class="grid g2">
+        <div class="card a-yellow"><span class="ctag y">Por qué 0.5% es inteligente</span><h3>Margen de error enorme</h3><p>Los prop firms tienen daily drawdown de 3–5% y máximo de 8–12%. Con 0.5%/trade y 1% diario, podés perder 16–20 días seguidos antes de llegar al límite de la firma. Eso elimina la presión de "necesito ganar hoy".</p></div>
+        <div class="card a-purple"><span class="ctag p">El journal</span><h3>La herramienta de replicación</h3><p>Registrar: bias del día, zona del IFVG, entrada, SL, TP, resultado, por qué funcionó o no. Los datos propios son más valiosos que cualquier teoría externa.</p></div>
+      </div>
+      <div class="hbox r">
+        <span class="hbox-title">🚫 Lo que NO hacer</span>
+        <ul>
+          <li>No operar sin bias claro en TF alto</li>
+          <li>No entrar durante el Judas Swing antes de que complete</li>
+          <li>No forzar un trade si el R/R no da matemáticamente</li>
+          <li>No agregar posición después de una pérdida (revenge trading)</li>
+          <li>No superar el límite diario del 1% bajo ninguna circunstancia</li>
+          <li>No operar más de 1 trade ganador por día</li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /v-plan -->
+
+</main>
+</div><!-- /layout -->
+
+<script>
+// ===== SIDEBAR CONFIGS =====
+const SIDEBARS = {
+  'v-teoria': {
+    groups: [
+      { title: 'Fundamentos', items: [
+        { id:'t01', label:'01 — Origen & Linaje' },
+        { id:'t02', label:'02 — Filosofía Core' },
+        { id:'t03', label:'03 — Market Structure' },
+      ]},
+      { title: 'Conceptos clave', items: [
+        { id:'t04', label:'04 — Liquidez' },
+        { id:'t05', label:'05 — OBs, FVGs & BBs' },
+        { id:'t06', label:'06 — Premium / Discount' },
+        { id:'t07', label:'07 — Tiempo & Kill Zones' },
+        { id:'t07b', label:'07B — SMT Divergence' },
+      ]},
+      { title: 'Síntesis', items: [
+        { id:'t08', label:'08 — SMC vs ICT' },
+        { id:'t09', label:'09 — Glosario & Flujo' },
+      ]},
+    ]
+  },
+  'v-plan': {
+    groups: [
+      { title: 'Plan operativo', items: [
+        { id:'p00', label:'00 — Filosofía del plan' },
+        { id:'p01', label:'01 — Bias & Análisis' },
+        { id:'p02', label:'02 — Entrada AMD+IFVG' },
+        { id:'p03', label:'03 — Gestión de capital' },
+      ]},
+    ]
+  }
+};
+
+let currentView = 'v-teoria';
+let currentSection = { 'v-teoria': 't01', 'v-plan': 'p00' };
+
+function buildSidebar(view) {
+  const sb = document.getElementById('sidebar');
+  const config = SIDEBARS[view];
+  sb.innerHTML = config.groups.map(g =>
+    `<div class="sidebar-group">
+      <div class="sidebar-group-title">${g.title}</div>
+      ${g.items.map(item =>
+        `<button class="sidebar-item${currentSection[view]===item.id?' active':''}" onclick="showSection('${item.id}')">${item.label}</button>`
+      ).join('')}
+    </div>`
+  ).join('');
+}
+
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(view).classList.add('active');
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0&&view==='v-teoria')||(i===1&&view==='v-plan'));
+  });
+  // Show correct section
+  const sectionId = currentSection[view];
+  document.querySelectorAll(`#${view} .section`).forEach(s => s.classList.remove('active'));
+  document.getElementById(sectionId).classList.add('active');
+  buildSidebar(view);
+  document.getElementById('main-content').scrollTop = 0;
+  window.scrollTo({top:0});
+}
+
+function showSection(id) {
+  currentSection[currentView] = id;
+  document.querySelectorAll(`#${currentView} .section`).forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  buildSidebar(currentView);
+  document.getElementById('main-content').scrollTop = 0;
+  window.scrollTo({top:0});
+}
+
+function tog(el) {
+  el.classList.toggle('open');
+}
+
+// Init
+buildSidebar('v-teoria');
+</script>
+</body>
+</html>
